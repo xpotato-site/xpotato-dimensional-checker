@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="color-scheme" content="dark">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>SI 次元チェッカー</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.mjs"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>SI 次元チェッカー</h1>
+      <p>式を構成する量の次元を調べます。足し算・引き算では両方の項を、等式では左辺と右辺を比較します。</p>
+    </header>
+
+    <section class="panel" aria-labelledby="input-title">
+      <h2 id="input-title">記号と式</h2>
+      <label for="bindings">記号の単位</label>
+      <p class="hint" id="bindings-help">1 行に 1 つ、記号 = 単位 の形で入力します。大文字と小文字を区別します。</p>
+      <textarea id="bindings" rows="4" spellcheck="false" autocapitalize="off" autocomplete="off" aria-describedby="bindings-help">F = N
+m = kg
+a = m/s^2</textarea>
+      <label for="expression">調べる式</label>
+      <p class="hint" id="expression-help">掛け算には * を使います。等号を省くと式全体の次元を表示します。</p>
+      <input id="expression" type="text" value="F = m*a" spellcheck="false" autocapitalize="off" autocomplete="off" aria-describedby="expression-help">
+      <fieldset>
+        <legend>例を読み込む</legend>
+        <div class="examples">
+          <button type="button" data-example="force">力と加速度</button>
+          <button type="button" data-example="sum">距離＋時間を足せない理由</button>
+          <button type="button" data-example="prefix">km と m の和</button>
+          <button type="button" data-example="cycle">周波数×時間</button>
+        </div>
+      </fieldset>
+    </section>
+
+    <section class="panel result" id="result" role="status" aria-live="polite" aria-atomic="true" aria-labelledby="result-title">
+      <h2 id="result-title">判定結果</h2>
+      <p class="verdict" id="verdict"></p>
+      <p id="message"></p>
+      <p class="location" id="location" hidden></p>
+      <div class="parts" id="parts"></div>
+    </section>
+    <noscript><p>次元の判定にはブラウザーの JavaScript を有効にしてください。</p></noscript>
+
+    <details class="panel">
+      <summary>対応する単位と入力方法</summary>
+      <dl>
+        <dt>単位</dt>
+        <dd><code>m kg g s A K mol cd</code> と <code>N Pa J W Hz C V Ω F</code> に対応します。<code>1</code> と <code>rad</code> は無次元です。</dd>
+        <dt>接頭語</dt>
+        <dd><code>T G M k h da d c m µ n p</code> を 1 つ付けられます。マイクロには <code>μ</code> と <code>u</code> も使えます。質量の接頭語は <code>g</code> に付けます。<code>kg</code> にさらに接頭語は付けられません。</dd>
+        <dt>単位の書き方</dt>
+        <dd>積・商・累乗は <code>kg*m/s^2</code> のように書きます。括弧も使えます。累乗には半角の <code>^</code> と整数を使ってください。</dd>
+        <dt>式の書き方</dt>
+        <dd>宣言した記号、数値、括弧、<code>+ - * / ^</code> を使えます。記号には半角英字・数字・下線を使い、先頭は英字か下線にします。<code>-x</code> や <code>x^-2</code> も使えます。等号は括弧の外に 1 つまでです。関数と掛け算記号の省略には対応していません。</dd>
+        <dt>次元の読み方</dt>
+        <dd><code>M L T I Θ N J</code> は順に質量・長さ・時間・電流・熱力学温度・物質量・光度です。次元表示の N と J は物質量と光度を表します。単位欄の N はニュートン、J はジュールです。</dd>
+      </dl>
+    </details>
+    <section class="notes" aria-labelledby="scope-title">
+      <h2 id="scope-title">判定の範囲</h2>
+      <p>m と cm はどちらも長さなので足せます。数値を足す前に、別途、共通の単位に換算してください。このツールは接頭語の倍率や数値を計算しません。</p>
+      <p>トルクとエネルギーは次元が同じでも異なる量です。次元が整合しても、物理式や係数の正しさ、ゼロ除算の有無、定義域までは判定できません。数値の 0 も無次元として扱います。</p>
+      <p>°C と °F は扱いません。絶対温度は先にケルビンへ換算し、その値に K を指定してください。単位表記だけを K に変えると値の意味が変わります。温度差は °C と K で同じ数値になり得ますが、このツールは温度差と絶対温度を区別しません。</p>
+    </section>
+  </main>
+</body>
+</html>
